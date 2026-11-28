@@ -71,6 +71,8 @@ export function describeEvent(e: GameEvent, name: (id: string) => string, board:
       return `🃏 ${name(e.player)}: "${e.text}"`
     case 'trade-proposed':
       return `🤝 ${name(e.trade.from)} le ofrece a ${name(e.trade.to)}: ${describeSide(e.trade.give)} a cambio de ${describeSide(e.trade.get)}`
+    case 'trade-countered':
+      return `↩️ ${name(e.counter.from)} responde con una contraoferta a ${name(e.counter.to)}: ${describeSide(e.counter.give)} a cambio de ${describeSide(e.counter.get)}`
     case 'trade-accepted':
       return `✅ ${name(e.trade.to)} aceptó el intercambio con ${name(e.trade.from)}`
     case 'trade-rejected':

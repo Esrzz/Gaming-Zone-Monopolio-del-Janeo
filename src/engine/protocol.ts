@@ -40,7 +40,7 @@ export type ServerMessage =
 
 const ACTION_TYPES = new Set<string>([
   'roll', 'orderRoll', 'buy', 'decline', 'bid', 'passAuction', 'closeAuction', 'endTurn', 'payJailFine', 'useJailCard', 'bankrupt', 'drawCard',
-  'proposeTrade', 'acceptTrade', 'rejectTrade', 'cancelTrade',
+  'proposeTrade', 'acceptTrade', 'rejectTrade', 'cancelTrade', 'counterTrade',
   'build', 'sellHouse', 'mortgage', 'unmortgage',
 ])
 
@@ -71,6 +71,8 @@ function validActionShape(a: Record<string, unknown>): boolean {
       return isInt(a.amount)
     case 'proposeTrade':
       return isStr(a.to) && isSide(a.give) && isSide(a.get)
+    case 'counterTrade':
+      return isSide(a.give) && isSide(a.get)
     default:
       return true
   }

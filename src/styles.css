@@ -477,6 +477,7 @@ body {
 .tside .tcash { font-weight: 700; color: #4ade80; }
 .pdotc { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.5); }
 .trade-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trade-btns > .btn.primary { grid-column: 1 / -1; }
 .trade-pop .muted { margin: 0; text-align: center; }
 
 /* ── Lista de jugadores: turno más visible y propiedades con color ── */

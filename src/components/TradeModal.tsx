@@ -13,6 +13,8 @@ interface Props {
   defaultFrom: string
   /** Solo puede ofrecer quien tiene el turno: no se puede cambiar quién ofrece */
   lockFrom?: boolean
+  /** Contraoferta: parte de la oferta recibida (con los lados dados vuelta); no se puede cambiar con quién se negocia */
+  counterOf?: TradeOffer | null
   onPropose: (offer: TradeOffer) => void
   onClose: () => void
 }
@@ -23,17 +25,19 @@ const toSide = (cash: string, props: number[], jailCards: number): TradeSide => 
   jailCards,
 })
 
-export default function TradeModal({ game, seats, colors, defaultFrom, lockFrom = false, onPropose, onClose }: Props) {
+export default function TradeModal({ game, seats, colors, defaultFrom, lockFrom = false, counterOf = null, onPropose, onClose }: Props) {
   const board = useBoard()
   const alive = game.players.filter((p) => !p.bankrupt)
-  const [from, setFrom] = useState(defaultFrom)
-  const [to, setTo] = useState(alive.find((p) => p.id !== defaultFrom)?.id ?? '')
-  const [giveCash, setGiveCash] = useState('')
-  const [getCash, setGetCash] = useState('')
-  const [giveProps, setGiveProps] = useState<number[]>([])
-  const [getProps, setGetProps] = useState<number[]>([])
-  const [giveJail, setGiveJail] = useState(0)
-  const [getJail, setGetJail] = useState(0)
+  // En una contraoferta, quien responde pasa a ser "el que ofrece" y arranca con la oferta recibida (lados invertidos) para ajustarla
+  const [from, setFrom] = useState(counterOf ? counterOf.to : defaultFrom)
+  const [to, setTo] = useState(counterOf ? counterOf.from : alive.find((p) => p.id !== defaultFrom)?.id ?? '')
+  const cash = (n: number) => (n > 0 ? String(n) : '')
+  const [giveCash, setGiveCash] = useState(counterOf ? cash(counterOf.get.cash) : '')
+  const [getCash, setGetCash] = useState(counterOf ? cash(counterOf.give.cash) : '')
+  const [giveProps, setGiveProps] = useState<number[]>(counterOf ? [...counterOf.get.properties] : [])
+  const [getProps, setGetProps] = useState<number[]>(counterOf ? [...counterOf.give.properties] : [])
+  const [giveJail, setGiveJail] = useState(counterOf ? counterOf.get.jailCards : 0)
+  const [getJail, setGetJail] = useState(counterOf ? counterOf.give.jailCards : 0)
 
   const nameOf = (id: string) => seats.find((s) => s.id === id)?.name ?? id
   const playerOf = (id: string) => game.players.find((p) => p.id === id)
@@ -134,7 +138,7 @@ export default function TradeModal({ game, seats, colors, defaultFrom, lockFrom 
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal wide" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Intercambio">
         <div className="modal-header">
-          <h2>Intercambio</h2>
+          <h2>{counterOf ? 'Contraoferta' : 'Intercambio'}</h2>
           <button className="modal-close" onClick={onClose} aria-label="Cerrar">
             ✕
           </button>
@@ -157,7 +161,7 @@ export default function TradeModal({ game, seats, colors, defaultFrom, lockFrom 
             </span>
             <label className="trade-field">
               Con
-              <select className="input sm" value={to} onChange={(e) => changeTo(e.target.value)}>
+              <select className="input sm" value={to} disabled={!!counterOf} onChange={(e) => changeTo(e.target.value)}>
                 {alive
                   .filter((p) => p.id !== from)
                   .map((p) => (
@@ -180,7 +184,7 @@ export default function TradeModal({ game, seats, colors, defaultFrom, lockFrom 
               Cancelar
             </button>
             <button className="btn primary" disabled={!!error} onClick={() => onPropose(offer)}>
-              Proponer
+              {counterOf ? 'Enviar contraoferta' : 'Proponer'}
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { boardOf, AUCTION_MS, applyAction, createGame, currentPlayer, isBuyable, isManageAction, priceOf, timeoutAction } from '../engine'
+import { boardOf, AUCTION_MS, MAX_COUNTERS, applyAction, createGame, currentPlayer, isBuyable, isManageAction, priceOf, timeoutAction } from '../engine'
 import type { Action, GameEvent, GameState, TradeOffer } from '../engine'
 import { describeEvent } from '../lib/describe'
 import { BoardContext } from '../lib/boardContext'
@@ -81,6 +81,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
   const [prop, setProp] = useState<PropertyView | null>(null)
   const [floats, setFloats] = useState<Floating[]>([])
   const [tradeOpen, setTradeOpen] = useState(false)
+  const [counterOpen, setCounterOpen] = useState(false)
   const [manageOpen, setManageOpen] = useState(false)
   /** Resultado de una oferta (aceptada / rechazada / retirada), unos segundos en el centro del tablero */
   const [tradeFx, setTradeFx] = useState<{ kind: 'accepted' | 'rejected' | 'cancelled'; from: string; to: string } | null>(null)
@@ -242,6 +243,9 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
           h?.stop(120) // si el sonido era más largo que el recorrido, se corta suave al llegar
           moveSound.current = null
         }
+      } else if (e.type === 'trade-countered') {
+        // sin cartel: la contraoferta reemplaza a la oferta en el centro del tablero
+        play('cardtaken')
       } else if (e.type === 'trade-accepted' || e.type === 'trade-rejected' || e.type === 'trade-cancelled') {
         const kind = e.type === 'trade-accepted' ? 'accepted' : e.type === 'trade-rejected' ? 'rejected' : 'cancelled'
         if (tradeFxTimer.current) clearTimeout(tradeFxTimer.current)
@@ -334,6 +338,16 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
       const timer = setTimeout(done, (watching ? 2500 : PAY_SECONDS * 1000))
       payDone.current = done
     })
+
+  const counter = (offer: TradeOffer) => {
+    setCounterOpen(false)
+    void dispatch({ type: 'counterTrade', player: offer.from, give: offer.give, get: offer.get })
+  }
+
+  // Si la oferta se cierra (aceptada, rechazada, vencida) o cambia de manos, la ventana de contraoferta ya no corresponde
+  useEffect(() => {
+    if (!game.trade) setCounterOpen(false)
+  }, [!!game.trade])
 
   const propose = (offer: TradeOffer) => {
     setTradeOpen(false)
@@ -597,6 +611,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
               onAccept={() => void dispatch({ type: 'acceptTrade', player: game.trade!.to })}
               onReject={() => void dispatch({ type: 'rejectTrade', player: game.trade!.to })}
               onCancel={() => void dispatch({ type: 'cancelTrade', player: game.trade!.from })}
+              onCounter={(game.trade.round ?? 0) < MAX_COUNTERS ? () => setCounterOpen(true) : undefined}
             />
           ) : turnBanner ? (
             <div className="tradefx" key={turnBanner.key} role="status" aria-live="polite">
@@ -831,6 +846,20 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
           debt={debt ? { amount: debt.amount, to: debt.to === 'bank' ? 'el banco' : nameOf(debt.to) } : null}
           onAction={(a) => void dispatch(a)}
           onClose={() => setManageOpen(false)}
+        />
+      )}
+
+      {counterOpen && game.trade && (
+        <TradeModal
+          key={`${game.trade.from}-${game.trade.to}-${game.trade.round ?? 0}`}
+          game={game}
+          seats={seats}
+          colors={colors}
+          defaultFrom={game.trade.to}
+          lockFrom
+          counterOf={game.trade}
+          onPropose={counter}
+          onClose={() => setCounterOpen(false)}
         />
       )}
 

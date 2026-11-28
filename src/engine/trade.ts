@@ -4,6 +4,9 @@ import type { Action, GameEvent, GameState, PlayerState, TradeOffer, TradeSide }
 /** Interés que paga quien recibe una propiedad hipotecada (sobre el valor de la hipoteca). */
 export const MORTGAGE_INTEREST = 0.1
 
+/** Máximo de contraofertas seguidas en una misma negociación (evita un ida y vuelta eterno que frene el turno). */
+export const MAX_COUNTERS = 3
+
 export const emptySide = (): TradeSide => ({ cash: 0, properties: [], jailCards: 0 })
 
 export const mortgageFee = (pos: number): number => Math.ceil((priceOf(BOARD[pos]) / 2) * MORTGAGE_INTEREST)
@@ -95,10 +98,10 @@ export function cancelTradeOf(s: GameState, ev: GameEvent[], playerId: string) {
   }
 }
 
-type TradeAction = Extract<Action, { type: 'proposeTrade' | 'acceptTrade' | 'rejectTrade' | 'cancelTrade' }>
+type TradeAction = Extract<Action, { type: 'proposeTrade' | 'acceptTrade' | 'rejectTrade' | 'cancelTrade' | 'counterTrade' }>
 
 export const isTradeAction = (a: Action): a is TradeAction =>
-  a.type === 'proposeTrade' || a.type === 'acceptTrade' || a.type === 'rejectTrade' || a.type === 'cancelTrade'
+  a.type === 'proposeTrade' || a.type === 'acceptTrade' || a.type === 'rejectTrade' || a.type === 'cancelTrade' || a.type === 'counterTrade'
 
 /**
  * Proponer un intercambio solo se puede en tu turno (antes o después de tirar, hasta que lo termines);
@@ -139,6 +142,20 @@ export function applyTradeAction(s: GameState, ev: GameEvent[], action: TradeAct
       if (t.to !== action.player) return 'Solo quien recibe la oferta puede rechazarla'
       s.trade = null
       ev.push({ type: 'trade-rejected', trade: t })
+      return null
+    }
+    case 'counterTrade': {
+      const t = s.trade
+      if (!t) return 'No hay ninguna oferta abierta'
+      if (t.to !== action.player) return 'Solo quien recibe la oferta puede hacer una contraoferta'
+      const round = (t.round ?? 0) + 1
+      if (round > MAX_COUNTERS) return 'Ya no se admiten más contraofertas: aceptá o rechazá'
+      // La contraoferta la hace quien recibió la original, a quien la había hecho
+      const counter: TradeOffer = { from: t.to, to: t.from, give: structuredClone(action.give), get: structuredClone(action.get), round }
+      const error = validateTrade(s, counter)
+      if (error) return error
+      s.trade = counter
+      ev.push({ type: 'trade-countered', trade: t, counter })
       return null
     }
     case 'cancelTrade': {

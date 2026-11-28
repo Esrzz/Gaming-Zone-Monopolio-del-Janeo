@@ -15,6 +15,8 @@ interface Props {
   onAccept: () => void
   onReject: () => void
   onCancel: () => void
+  /** Si es undefined no se muestra el botón (por ejemplo, si ya no quedan contraofertas) */
+  onCounter?: () => void
 }
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -55,12 +57,12 @@ export function TradeResult({ kind, from, to }: { kind: 'accepted' | 'rejected' 
 }
 
 /** Oferta de intercambio en el centro del tablero: la ven todos, la responde solo quien la recibe. */
-export default function TradeOverlay({ trade, nameOf, secondsLeft, role, busy, onAccept, onReject, onCancel }: Props) {
+export default function TradeOverlay({ trade, nameOf, secondsLeft, role, busy, onAccept, onReject, onCancel, onCounter }: Props) {
   return (
     <div className="tradefx" role="dialog" aria-label="Oferta de intercambio">
       <div className="trade-pop">
         <h3>
-          🤝 Oferta de intercambio
+          {trade.round ? '↩️ Contraoferta' : '🤝 Oferta de intercambio'}
           <span className={`timer${secondsLeft <= 10 ? ' urgent' : ''}`}>⏱ {fmt(secondsLeft)}</span>
         </h3>
         <div className="trade-cols">
@@ -79,6 +81,11 @@ export default function TradeOverlay({ trade, nameOf, secondsLeft, role, busy, o
             <button className="btn primary" disabled={busy} onClick={onAccept}>
               {role === 'dev' ? `${nameOf(trade.to)} acepta` : 'Aceptar'}
             </button>
+            {onCounter && (
+              <button className="btn ghost" disabled={busy} onClick={onCounter}>
+                Contraoferta
+              </button>
+            )}
             <button className="btn ghost" disabled={busy} onClick={onReject}>
               Rechazar
             </button>

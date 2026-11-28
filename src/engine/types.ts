@@ -189,6 +189,8 @@ export interface TradeOffer {
   to: PlayerId
   give: TradeSide
   get: TradeSide
+  /** Cuántas contraofertas lleva esta negociación (0 o ausente = oferta original) */
+  round?: number
 }
 
 export type Action =
@@ -215,6 +217,8 @@ export type Action =
   | { type: 'acceptTrade'; player: PlayerId }
   | { type: 'rejectTrade'; player: PlayerId }
   | { type: 'cancelTrade'; player: PlayerId }
+  /** Quien recibe la oferta la responde con otra: la reemplaza y ahora le toca responder a quien la había hecho */
+  | { type: 'counterTrade'; player: PlayerId; give: TradeSide; get: TradeSide }
   /** Gestión de propiedades (solo en tu turno): construir una casa/hotel, venderla, hipotecar y levantar la hipoteca */
   | { type: 'build'; player: PlayerId; tile: number }
   | { type: 'sellHouse'; player: PlayerId; tile: number }
@@ -252,6 +256,7 @@ export type GameEvent =
   | { type: 'trade-proposed'; trade: TradeOffer }
   | { type: 'trade-accepted'; trade: TradeOffer }
   | { type: 'trade-rejected'; trade: TradeOffer }
+  | { type: 'trade-countered'; trade: TradeOffer; counter: TradeOffer }
   | { type: 'trade-cancelled'; trade: TradeOffer }
   | { type: 'bankrupt'; player: PlayerId; creditor: PlayerId | null }
   | { type: 'turn'; player: PlayerId }
