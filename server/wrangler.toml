@@ -9,7 +9,7 @@ TRADE_SECONDS = "60"
 # De dónde se trae el ranking de juegos al crear una sala (si falla, se usa el del build)
 STATS_URL = "https://gaming-zone-api.gamingzone.workers.dev/stats.json"
 # Orígenes de la web que pueden usar el servidor, separados por coma. Vacío = cualquiera (solo para desarrollo).
-ALLOWED_ORIGINS = "https://monopolio-del-janeo.gamingzone.workers.dev,http://localhost:5173"
+ALLOWED_ORIGINS = "https://monopolio-del-janeo.gamingzone.workers.dev","http://localhost:5173"
 
 # Si /api/ranking dice "build" con un error de red (por ejemplo 1042), descomentá esto (el nombre es el del worker de stats)
 # y volvé a desplegar: así el servidor lo llama directo, sin pasar por internet.
