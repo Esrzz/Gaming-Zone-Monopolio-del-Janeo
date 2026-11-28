@@ -66,15 +66,13 @@ export default function ManageModal({ game, playerId, playerName, disabled, debt
   const act = (type: 'build' | 'sellHouse' | 'mortgage' | 'unmortgage', tile: number) => onAction({ type, player: playerId, tile })
 
   return (
-    <div className="modal-backdrop" onClick={debt ? undefined : onClose}>
+    <div className="modal-backdrop" onClick={onClose}>
       <div className="modal wide" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Gestionar propiedades">
         <div className="modal-header">
           <h2>Gestionar · {playerName}</h2>
-          {!debt && (
-            <button className="modal-close" onClick={onClose} aria-label="Cerrar">
-              ✕
-            </button>
-          )}
+          <button className="modal-close" onClick={onClose} aria-label="Cerrar">
+            ✕
+          </button>
         </div>
         <div className="modal-body">
           <div className="mg-summary">
