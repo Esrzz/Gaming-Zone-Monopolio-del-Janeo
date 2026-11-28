@@ -15,7 +15,7 @@ Juego tipo Monopoly online para la comunidad de Gaming Zone. Estética tomada de
   YouTube, Spotify, Twitch y Steam; los 2 servicios son Mute y Deafen. Los íconos de plataformas y servicios
   son genéricos: se reemplazan por los oficiales en `public/icons/` (mismo nombre de archivo).
 - Para actualizar el ranking de horas: `node scripts/ranking.mjs ruta/al/stats.json` o con la URL del worker
-  (`node scripts/ranking.mjs https://<worker>/stats.json`). Escribe `src/data/ranking.json`.
+  (`node scripts/ranking.mjs https://<worker>/api/members`). Escribe `src/data/ranking.json`.
 
 ## Comandos
 
@@ -148,7 +148,7 @@ Comandos: `npm run server:dev` (local, puerto 8787), `npm run server:smoke` (2 c
 Configuración › Video › "Vista 3D": inclina el tablero con CSS (`perspective` + `rotateX(36deg)`) y las fichas se contra-rotan para verse paradas. Por defecto está desactivada, es una preferencia local (`gz-view3d` en localStorage) y se desactiva sola en pantallas angostas (≤900px) o táctiles. Lógica en `src/lib/view3d.ts`; los overlays (trueque, cartas, ficha de propiedad) quedan fuera del plano inclinado.
 
 ### Ranking de juegos en vivo
-Al crear una sala, el servidor le pide el `stats.json` al worker de stats (`STATS_URL` en `server/wrangler.toml`), calcula las horas por juego (`rankingFromStats`) y guarda los 22 primeros en la sala (`Room.games` → `GameState.games`). Todos los jugadores ven el mismo tablero, y el #1 va a la calle más cara. Si el worker no responde en 3 s o devuelve algo raro, se usa el `src/data/ranking.json` del build (se regenera con `scripts/ranking.mjs`). El resultado se guarda 5 minutos en memoria. Las reglas (grupos, precios, alquileres) no dependen de qué juegos haya: solo cambian nombres e íconos (`boardOf(game)`; en la UI, `useBoard()`).
+Al crear una sala, el servidor le pide `/api/members` al worker de stats (`STATS_URL` en `server/wrangler.toml`), calcula las horas por juego (`rankingFromStats`) y guarda los 22 primeros en la sala (`Room.games` → `GameState.games`). Todos los jugadores ven el mismo tablero, y el #1 va a la calle más cara. Si el worker no responde en 3 s o devuelve algo raro, se usa el `src/data/ranking.json` del build (se regenera con `scripts/ranking.mjs`). El resultado se guarda 5 minutos en memoria. Las reglas (grupos, precios, alquileres) no dependen de qué juegos haya: solo cambian nombres e íconos (`boardOf(game)`; en la UI, `useBoard()`).
 
 ### Configuración del perfil
 Todas las opciones (audio, 3D, tamaño de interfaz, atajos) viven en un solo objeto (`src/engine/settings.ts`: valores por defecto + `sanitizeSettings`). El cliente las guarda en `localStorage` y en el servidor: `GET/PUT /api/settings` con `Authorization: Bearer <token del jugador>`, guardado en el Durable Object `ProfileStore` (uno por jugador, identificado por el hash del token, igual que en las salas). Al abrir la página se pide el perfil: si existe, reemplaza lo local; si es nuevo, queda la configuración por defecto (o la que ya había en ese navegador) y se crea. **Ojo:** el perfil se identifica por el token de ese navegador, no por el nombre; en otro navegador o dispositivo empieza de cero. El tamaño de interfaz usa `zoom` + las variables `--vw`/`--vh` (en el CSS no se usa `vw`/`vh`). Atajos: `src/lib/useHotkeys.ts`; se ignoran al escribir y con ventanas abiertas.

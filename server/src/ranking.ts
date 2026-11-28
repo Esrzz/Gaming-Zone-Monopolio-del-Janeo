@@ -2,7 +2,7 @@ import { rankingFromStats, sanitizeGames } from '../../src/engine'
 import type { GameInfo } from '../../src/engine'
 import type { Env } from './env'
 
-const DEFAULT_STATS_URL = 'https://gaming-zone-api.gamingzone.workers.dev/stats.json'
+const DEFAULT_STATS_URL = 'https://gaming-zone-api.gamingzone.workers.dev/api/members'
 const TIMEOUT_MS = 3000
 const CACHE_MS = 5 * 60_000
 

@@ -19,6 +19,17 @@ describe('ranking en vivo', () => {
     expect(r.find((g) => g.name === 'Alfa')!.icon).toBe(icon(1))
   })
 
+  it('entiende el formato público del worker (/api/members): lista de miembros, horas y juegos con ícono', () => {
+    const pub = {
+      members: [
+        { id: '1', games: { Alfa: 10, Beta: 1 }, ranchoGames: { Alfa: 5 } },
+        { id: '2', games: { Beta: 20, Gamma: 2 } },
+      ],
+      gameIcons: { Alfa: icon(1), Beta: icon(2), Gamma: icon(3) },
+    }
+    expect(rankingFromStats(pub).map((g) => [g.name, g.hours])).toEqual([['Beta', 21], ['Alfa', 15], ['Gamma', 2]])
+  })
+
   it('con datos inválidos devuelve vacío', () => {
     expect(rankingFromStats(null)).toEqual([])
     expect(rankingFromStats({ members: {} })).toEqual([])
