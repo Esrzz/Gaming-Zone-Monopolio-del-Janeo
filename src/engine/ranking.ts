@@ -15,24 +15,33 @@ function cleanIcon(v: unknown): string | null {
 }
 
 /**
- * Ranking de juegos a partir del stats.json del worker: horas = suma de `games` + `ranchoGames` de todos los
- * miembros; solo cuentan los juegos de `gameApps` (los que tienen ícono). Misma lógica que scripts/ranking.mjs.
+ * Ranking de juegos a partir de los datos del worker de stats. Acepta dos formatos:
+ * - el público (`/api/members`): `members` es una lista y `games`/`ranchoGames` ya vienen en HORAS; los juegos que cuentan
+ *   son los que tienen ícono (`gameIcons`).
+ * - el interno del bot (`stats.json`): `members` es un objeto, los valores vienen en SEGUNDOS y los juegos son `gameApps`.
+ * En los dos, horas = suma de `games` + `ranchoGames` de todos los miembros (igual que "Más jugados" de la página).
  */
 export function rankingFromStats(stats: unknown): GameInfo[] {
-  const st = stats as { members?: Record<string, Record<string, Record<string, number>>>; gameApps?: Record<string, unknown>; gameIcons?: Record<string, unknown> }
-  if (!st || typeof st !== 'object' || !st.gameApps || typeof st.gameApps !== 'object') return []
-  const seconds: Record<string, number> = {}
-  for (const m of Object.values(st.members ?? {})) {
+  const st = stats as { members?: unknown; gameApps?: Record<string, unknown>; gameIcons?: Record<string, unknown> }
+  if (!st || typeof st !== 'object') return []
+  const hasApps = !!st.gameApps && typeof st.gameApps === 'object'
+  const hasIcons = !!st.gameIcons && typeof st.gameIcons === 'object'
+  if (!hasApps && !hasIcons) return []
+  const unit = hasApps ? 3600 : 1 // segundos → horas, o ya en horas
+  const members = Array.isArray(st.members) ? st.members : st.members && typeof st.members === 'object' ? Object.values(st.members) : []
+  const total: Record<string, number> = {}
+  for (const m of members as Record<string, Record<string, number>>[]) {
     for (const key of ['games', 'ranchoGames']) {
-      for (const [game, s] of Object.entries(m?.[key] ?? {})) {
-        if (typeof s === 'number' && Number.isFinite(s)) seconds[game] = (seconds[game] ?? 0) + s
+      for (const [game, v] of Object.entries(m?.[key] ?? {})) {
+        if (typeof v === 'number' && Number.isFinite(v)) total[game] = (total[game] ?? 0) + v / unit
       }
     }
   }
-  return Object.keys(st.gameApps)
+  const names = hasApps ? Object.keys(st.gameApps!) : Object.keys(st.gameIcons!)
+  return names
     .map((name) => ({
       name,
-      hours: Math.round(((seconds[name] ?? 0) / 3600) * 10) / 10,
+      hours: Math.round((total[name] ?? 0) * 10) / 10,
       icon: cleanIcon(st.gameIcons?.[name]),
     }))
     .sort((a, b) => b.hours - a.hours || a.name.localeCompare(b.name))
