@@ -624,7 +624,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
           <h3>Jugadores</h3>
           <ul className="plist">
             {game.players.map((p, i) => {
-              const seat = seats[i]
+              const seat = seats.find((x) => x.id === p.id) ?? seats[i]
               const props = Object.entries(game.owned).filter(([, o]) => o.owner === p.id)
               return (
                 <li key={p.id} className={`${i === game.current && game.phase !== 'over' ? 'turn' : ''} ${p.bankrupt ? 'out' : ''}`}>
