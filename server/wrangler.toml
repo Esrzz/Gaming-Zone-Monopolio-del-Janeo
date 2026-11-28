@@ -11,6 +11,12 @@ STATS_URL = "https://gaming-zone-api.gamingzone.workers.dev/stats.json"
 # Orígenes de la web que pueden usar el servidor, separados por coma. Vacío = cualquiera (solo para desarrollo).
 ALLOWED_ORIGINS = "https://monopolio-del-janeo.gamingzone.workers.dev,http://localhost:5173"
 
+# Si /api/ranking dice "build" con un error de red (por ejemplo 1042), descomentá esto (el nombre es el del worker de stats)
+# y volvé a desplegar: así el servidor lo llama directo, sin pasar por internet.
+# [[services]]
+# binding = "STATS"
+# service = "gaming-zone-api"
+
 [[durable_objects.bindings]]
 name = "ROOMS"
 class_name = "GameRoom"

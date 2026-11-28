@@ -1,6 +1,7 @@
 import { makeRoomCode } from '../../src/engine'
 import type { Env } from './env'
 import { idFromToken } from './room'
+import { fetchGames, rankingStatus } from './ranking'
 
 export { GameRoom } from './room'
 export { ProfileStore } from './profile'
@@ -34,6 +35,12 @@ export default {
       return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST, PUT, OPTIONS', 'access-control-allow-headers': 'content-type, authorization' } })
     }
     if (!originAllowed(req, env)) return json({ error: 'Origen no permitido' }, { status: 403 })
+
+    // Diagnóstico del ranking: consulta el worker de stats en el momento y dice si se usa el ranking en vivo o el del build (y por qué)
+    if (url.pathname === '/api/ranking') {
+      await fetchGames(env, true)
+      return json(rankingStatus(), {}, cors)
+    }
 
     if (url.pathname === '/api/health') return json({ ok: true }, {}, cors)
 
