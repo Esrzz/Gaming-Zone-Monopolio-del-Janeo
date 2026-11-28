@@ -16,3 +16,16 @@ describe('subasta: sonido y plata gastada', () => {
     expect(sfxForEvent({ type: 'auctionUnsold', tile: 3 }, 'a')).toBeNull()
   })
 })
+
+describe('plata flotante agrupada', () => {
+  it('junta los pagos de una carta en un solo cobro', async () => {
+    const { moneyChangesAt } = await import('./moneyFx')
+    const ev = [
+      { type: 'paid', from: 'b', to: 'a', amount: 50 },
+      { type: 'paid', from: 'c', to: 'a', amount: 50 },
+      { type: 'paid', from: 'd', to: 'a', amount: 50 },
+    ] as never[]
+    expect(moneyChangesAt(ev, 0, DEFAULT_RULES)).toEqual([{ player: 'b', amount: -50 }, { player: 'a', amount: 150 }])
+    expect(moneyChangesAt(ev, 1, DEFAULT_RULES)).toEqual([{ player: 'c', amount: -50 }])
+  })
+})

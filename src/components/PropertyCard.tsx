@@ -122,7 +122,7 @@ export default function PropertyCard({ view, rules, onBuy, onDecline, onPay, onC
                     Comprar por {money(priceOf(t))}
                   </button>
                   <button className="btn ghost" onClick={onDecline}>
-                    No comprar
+                    Subastar
                   </button>
                   {!affordable && <p className="pnote">No te alcanza la plata.</p>}
                 </>

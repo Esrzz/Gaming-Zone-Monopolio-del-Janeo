@@ -159,10 +159,10 @@ body {
 .panel-card { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .panel-card h3 { font: 700 0.88rem var(--display); }
 .plist { list-style: none; padding: 0; display: grid; gap: 5px; }
-.plist li { display: grid; grid-template-columns: 6px 24px 1fr auto; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 10px; border: 1px solid transparent; }
+.plist li { display: grid; grid-template-columns: 6px 34px minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 10px; border: 1px solid transparent; }
 .plist li.turn { border-color: rgba(196, 181, 253, 0.45); background: rgba(124, 58, 237, 0.14); }
 .plist li.out { opacity: 0.4; }
-.pdot { width: 6px; height: 24px; border-radius: 3px; }
+.pdot { width: 6px; height: 34px; border-radius: 3px; }
 .pname { font: 600 0.78rem var(--display); }
 .pname em { font: 400 0.72rem var(--body); color: var(--muted); }
 .pcash { font: 700 0.82rem var(--display); font-variant-numeric: tabular-nums; }
@@ -353,6 +353,7 @@ body {
 
 /* ---------- Plata flotante en la lista de jugadores ---------- */
 .plist li { position: relative; }
+.plist li .avatar { width: 34px !important; height: 34px !important; min-width: 34px; font-size: 14px !important; }
 .mfloat { position: absolute; right: 4px; top: -2px; z-index: 6; pointer-events: none; font: 800 1.05rem var(--display); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); animation: mfloat 1.7s cubic-bezier(0.2, 0.7, 0.3, 1) both; white-space: nowrap; }
 .mfloat.gain { color: #4ade80; }
 .mfloat.loss { color: #ff6b6b; }
@@ -390,6 +391,13 @@ body {
 /* ---------- Casas, hoteles e hipotecas en el tablero ---------- */
 /* Los edificios van sobre la franja de color (como en el Monopoly de verdad). En las casillas construidas la franja se
    ensancha (--b) y el contenido se corre para no taparse; fondo oscuro para que resalten. Tamaños en unidades cq. */
+/* Lengüeta del dueño: sale del borde exterior de la casilla, con el color del jugador */
+.otab { --t: clamp(5px, 13cqmin, 11px); position: absolute; z-index: 2; background: linear-gradient(var(--tabdir, 180deg), color-mix(in srgb, var(--oc) 100%, #fff 28%), var(--oc) 55%, color-mix(in srgb, var(--oc) 100%, #000 22%)); box-shadow: 0 0 0 1px rgba(10, 6, 28, 0.55), 0 0 7px color-mix(in srgb, var(--oc) 70%, transparent); pointer-events: none; }
+.side-bottom .otab { bottom: 0; left: 50%; width: 46%; height: var(--t); transform: translateX(-50%); border-radius: var(--t) var(--t) 0 0; --tabdir: 0deg; }
+.side-top .otab { top: 0; left: 50%; width: 46%; height: var(--t); transform: translateX(-50%); border-radius: 0 0 var(--t) var(--t); }
+.side-left .otab { left: 0; top: 50%; height: 46%; width: var(--t); transform: translateY(-50%); border-radius: 0 var(--t) var(--t) 0; --tabdir: 90deg; }
+.side-right .otab { right: 0; top: 50%; height: 46%; width: var(--t); transform: translateY(-50%); border-radius: var(--t) 0 0 var(--t); --tabdir: 270deg; }
+.side-bottom.owned .mtag { bottom: calc(var(--t, 8px) + 4px); }
 .tile.built { --b: 23%; gap: 1px; }
 .side-bottom.built { padding-top: var(--b); }
 .side-top.built { padding-bottom: var(--b); }

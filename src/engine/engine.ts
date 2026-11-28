@@ -239,6 +239,7 @@ export function applyAction(prev: GameState, action: Action, opts: ApplyOptions 
   }
 
   if (currentPlayer(s).id !== action.player) return fail('No es tu turno')
+  if (action.type === 'endTurn' && s.trade) return fail('Hay un intercambio abierto: esperá la respuesta o cancelalo antes de terminar el turno')
 
   switch (action.type) {
     case 'orderRoll': {

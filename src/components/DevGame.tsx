@@ -13,7 +13,7 @@ import TradeModal from './TradeModal'
 import type { PropertyView } from './PropertyCard'
 import { cardPaysPlayer, isNegativeCard, sfxForEvent } from '../lib/sfxEvents'
 import { knownDuration, play } from '../lib/sfx'
-import { moneyChanges } from '../lib/moneyFx'
+import { moneyChangesAt } from '../lib/moneyFx'
 import type { SfxHandle } from '../lib/sfx'
 import type { OnlineLink } from '../lib/onlineLink'
 import { tileDot } from '../lib/tileColor'
@@ -221,7 +221,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
       }
     }
     if (!events.some((e) => e.type === 'card-drawn' || e.type === 'rent')) apply()
-    for (const e of events) {
+    for (const [evIndex, e] of events.entries()) {
       if (!alive.current) return
       if (e.type === 'moved') {
         if (e.steps > 0) {
@@ -272,7 +272,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
         await showRent(e.tile, e.amount, nameOf(e.to), actor)
         apply()
       }
-      for (const c of moneyChanges(e, state.rules)) addFloat(c.player, c.amount)
+      for (const c of moneyChangesAt(events, evIndex, state.rules)) addFloat(c.player, c.amount)
       const sfx = sfxForEvent(e, actor)
       if (sfx) {
         play(sfx)
@@ -629,7 +629,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
               return (
                 <li key={p.id} className={`${i === game.current && game.phase !== 'over' ? 'turn' : ''} ${p.bankrupt ? 'out' : ''}`}>
                   <span className="pdot" style={{ background: colors[p.id] }} />
-                  <Avatar name={seat.name} src={seat.avatar} size={24} />
+                  <Avatar name={seat.name} src={seat.avatar} size={34} />
                   <span className="pname">
                                         {p.name}
                     {p.inJail && <em> · cárcel</em>}
@@ -756,7 +756,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
                     Comprar {tile.name} (${priceOf(tile)})
                   </button>
                   <button className="btn ghost" disabled={locked} onClick={() => void dispatch({ type: 'decline', player: me.id })}>
-                    No comprar
+                    Subastar
                   </button>
                 </div>
               )}
@@ -772,7 +772,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
               )}
 
               {mine && !owing && game.phase === 'end' && (
-                <button className="btn primary" disabled={locked} onClick={() => void dispatch({ type: 'endTurn', player: me.id })}>
+                <button className="btn primary" disabled={locked || !!game.trade} title={game.trade ? 'Hay un intercambio abierto' : undefined} onClick={() => void dispatch({ type: 'endTurn', player: me.id })}>
                   Terminar turno
                 </button>
               )}

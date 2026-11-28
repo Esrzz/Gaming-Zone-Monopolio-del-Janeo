@@ -66,13 +66,15 @@ export default function ManageModal({ game, playerId, playerName, disabled, debt
   const act = (type: 'build' | 'sellHouse' | 'mortgage' | 'unmortgage', tile: number) => onAction({ type, player: playerId, tile })
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" onClick={debt ? undefined : onClose}>
       <div className="modal wide" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Gestionar propiedades">
         <div className="modal-header">
           <h2>Gestionar · {playerName}</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Cerrar">
-            ✕
-          </button>
+          {!debt && (
+            <button className="modal-close" onClick={onClose} aria-label="Cerrar">
+              ✕
+            </button>
+          )}
         </div>
         <div className="modal-body">
           <div className="mg-summary">
@@ -87,6 +89,14 @@ export default function ManageModal({ game, playerId, playerName, disabled, debt
           {debt && (
             <p className="mg-debt">
               Debés <strong>{money(debt.amount)}</strong> a {debt.to}. Te faltan <strong>{money(Math.max(0, debt.amount - me.cash))}</strong>: vendé casas o hipotecá y se paga sola.
+              <br />
+              <button
+                className="btn ghost sm"
+                disabled={disabled}
+                onClick={() => window.confirm(`¿${playerName} se declara en bancarrota?`) && onAction({ type: 'bankrupt', player: playerId })}
+              >
+                Declararme en bancarrota
+              </button>
             </p>
           )}
 

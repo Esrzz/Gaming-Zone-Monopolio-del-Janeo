@@ -91,15 +91,15 @@ export default function Board({ game, seats, shown, colors, drawable = null, onD
           return (
             <div
               key={i}
-              className={`tile side-${sideOf(i)} k-${t.kind}${icon ? ' has-icon' : ''}${info ? ' clickable' : ''}${o?.mortgaged ? ' mortgaged' : ''}${o && o.houses > 0 ? ' built' : ''}`}
+              className={`tile side-${sideOf(i)} k-${t.kind}${icon ? ' has-icon' : ''}${info ? ' clickable' : ''}${o ? ' owned' : ''}${o?.mortgaged ? ' mortgaged' : ''}${o && o.houses > 0 ? ' built' : ''}`}
               onClick={info && onTileClick ? () => onTileClick(i) : undefined}
               style={{
                 gridRow: row,
                 gridColumn: col,
-                boxShadow: o ? `inset 0 0 0 3px ${colors[o.owner]}` : undefined,
               }}
               title={t.name}
             >
+              {o && <span className="otab" style={{ ['--oc' as string]: colors[o.owner] }} title={`De ${seats.find((x) => x.id === o.owner)?.name ?? ''}`} />}
               {color && <span className="strip" style={{ background: color }} />}
               {icon && <img className="ticon" src={icon} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.display = 'none')} />}
               <span className="tname">{t.name}</span>

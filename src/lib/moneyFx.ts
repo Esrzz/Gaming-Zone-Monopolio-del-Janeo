@@ -54,3 +54,38 @@ export function moneyChanges(e: GameEvent, rules: Rules): MoneyChange[] {
   }
   return out
 }
+
+type Paid = Extract<GameEvent, { type: 'paid' }>
+
+/** Pagos seguidos que comparten `key` (mismo cobrador o mismo pagador), con el índice del primero. */
+function paidRun(events: GameEvent[], i: number, key: 'to' | 'from'): { first: number; items: Paid[] } {
+  const same = (x: GameEvent | undefined, ref: Paid): x is Paid => x?.type === 'paid' && x[key] === ref[key]
+  const ref = events[i] as Paid
+  let first = i
+  while (same(events[first - 1], ref)) first--
+  const items: Paid[] = []
+  for (let k = first; same(events[k], ref); k++) items.push(events[k] as Paid)
+  return { first, items }
+}
+
+/**
+ * Igual que `moneyChanges`, pero cuando una carta hace que varios jugadores le paguen a uno (o que uno les pague a varios)
+ * junta los pagos seguidos en un solo "+$150" (o "-$150") en vez de mostrar tres "$50" encimados.
+ */
+export function moneyChangesAt(events: GameEvent[], i: number, rules: Rules): MoneyChange[] {
+  const e = events[i]
+  if (e.type !== 'paid' || e.to === 'bank' || e.to === 'pot') return moneyChanges(e, rules)
+  const toRun = paidRun(events, i, 'to')
+  if (toRun.items.length > 1) {
+    const out: MoneyChange[] = [{ player: e.from, amount: -e.amount }]
+    if (toRun.first === i) out.push({ player: e.to, amount: toRun.items.reduce((n, x) => n + x.amount, 0) })
+    return out
+  }
+  const fromRun = paidRun(events, i, 'from')
+  if (fromRun.items.length > 1) {
+    const out: MoneyChange[] = [{ player: e.to, amount: e.amount }]
+    if (fromRun.first === i) out.push({ player: e.from, amount: -fromRun.items.reduce((n, x) => n + x.amount, 0) })
+    return out
+  }
+  return moneyChanges(e, rules)
+}
