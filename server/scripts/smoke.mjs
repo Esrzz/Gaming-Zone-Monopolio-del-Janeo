@@ -92,6 +92,24 @@ const turnId = game.players[game.current].id
 const [P, Q] = turnId === roomA.you ? [A, B] : [B, A]
 const pid = turnId
 
+// intercambio con contraoferta: P ofrece plata, Q contraoferta, P recibe la contraoferta y la acepta
+{
+  const side = (cash) => ({ cash, properties: [], jailCards: 0 })
+  P.clear(); Q.clear()
+  P.send({ t: 'action', action: { type: 'proposeTrade', player: pid, to: Q === A ? roomA.you : roomB.you, give: side(100), get: side(0) } })
+  const proposed = await Q.until((m) => m.t === 'update' && m.events.some((e) => e.type === 'trade-proposed'), 'oferta propuesta')
+  check(proposed.room.game.trade?.to === (Q === A ? roomA.you : roomB.you), 'la oferta llega al otro jugador')
+  P.clear(); Q.clear()
+  const qid = Q === A ? roomA.you : roomB.you
+  Q.send({ t: 'action', action: { type: 'counterTrade', player: qid, give: side(0), get: side(150) } })
+  const cP = await P.until((m) => m.t === 'update' && m.events.some((e) => e.type === 'trade-countered'), 'contraoferta llega al que ofreció')
+  check(cP.room.game.trade?.from === qid && cP.room.game.trade?.to === pid && cP.room.game.trade?.round === 1, 'la contraoferta reemplaza la oferta y ahora responde quien ofreció')
+  P.clear(); Q.clear()
+  P.send({ t: 'action', action: { type: 'acceptTrade', player: pid } })
+  const acc = await Q.until((m) => m.t === 'update' && m.events.some((e) => e.type === 'trade-accepted'), 'contraoferta aceptada')
+  check(!acc.room.game.trade && acc.room.game.current === game.current, 'aceptada: se cierra y el turno sigue igual')
+}
+
 // dados del cliente: rechazado
 P.clear()
 P.send({ t: 'action', action: { type: 'roll', player: pid, dice: [6, 6] } })
