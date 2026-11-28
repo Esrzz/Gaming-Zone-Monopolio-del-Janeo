@@ -89,8 +89,8 @@ export default function Board({ game, seats, shown, colors, drawable = null, onD
           const icon = 'icon' in t ? t.icon : null
           const info = t.kind === 'property' || t.kind === 'platform' || t.kind === 'utility'
           return (
+            <Fragment key={i}>
             <div
-              key={i}
               className={`tile side-${sideOf(i)} k-${t.kind}${icon ? ' has-icon' : ''}${info ? ' clickable' : ''}${o ? ' owned' : ''}${o?.mortgaged ? ' mortgaged' : ''}${o && o.houses > 0 ? ' built' : ''}`}
               onClick={info && onTileClick ? () => onTileClick(i) : undefined}
               style={{
@@ -99,7 +99,6 @@ export default function Board({ game, seats, shown, colors, drawable = null, onD
               }}
               title={t.name}
             >
-              {o && <span className="otab" style={{ ['--oc' as string]: colors[o.owner] }} title={`De ${seats.find((x) => x.id === o.owner)?.name ?? ''}`} />}
               {color && <span className="strip" style={{ background: color }} />}
               {icon && <img className="ticon" src={icon} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.display = 'none')} />}
               <span className="tname">{t.name}</span>
@@ -111,6 +110,13 @@ export default function Board({ game, seats, shown, colors, drawable = null, onD
               )}
               {o?.mortgaged && <span className="mtag">Hipotecada</span>}
             </div>
+            {o && (
+              // La lengüeta del dueño va en una celda aparte (sin recorte) para sobresalir del borde interno de la casilla, hacia el centro
+              <div className={`otab-cell side-${sideOf(i)}`} style={{ gridRow: row, gridColumn: col, ['--oc' as string]: colors[o.owner] }} aria-hidden="true">
+                <span className="otab" title={`De ${seats.find((x) => x.id === o.owner)?.name ?? ''}`} />
+              </div>
+            )}
+            </Fragment>
           )
         })}
 

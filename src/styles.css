@@ -391,13 +391,13 @@ body {
 /* ---------- Casas, hoteles e hipotecas en el tablero ---------- */
 /* Los edificios van sobre la franja de color (como en el Monopoly de verdad). En las casillas construidas la franja se
    ensancha (--b) y el contenido se corre para no taparse; fondo oscuro para que resalten. Tamaños en unidades cq. */
-/* Lengüeta del dueño: sale del borde exterior de la casilla, con el color del jugador */
-.otab { --t: clamp(5px, 13cqmin, 11px); position: absolute; z-index: 2; background: linear-gradient(var(--tabdir, 180deg), color-mix(in srgb, var(--oc) 100%, #fff 28%), var(--oc) 55%, color-mix(in srgb, var(--oc) 100%, #000 22%)); box-shadow: 0 0 0 1px rgba(10, 6, 28, 0.55), 0 0 7px color-mix(in srgb, var(--oc) 70%, transparent); pointer-events: none; }
-.side-bottom .otab { bottom: 0; left: 50%; width: 46%; height: var(--t); transform: translateX(-50%); border-radius: var(--t) var(--t) 0 0; --tabdir: 0deg; }
-.side-top .otab { top: 0; left: 50%; width: 46%; height: var(--t); transform: translateX(-50%); border-radius: 0 0 var(--t) var(--t); }
-.side-left .otab { left: 0; top: 50%; height: 46%; width: var(--t); transform: translateY(-50%); border-radius: 0 var(--t) var(--t) 0; --tabdir: 90deg; }
-.side-right .otab { right: 0; top: 50%; height: 46%; width: var(--t); transform: translateY(-50%); border-radius: var(--t) 0 0 var(--t); --tabdir: 270deg; }
-.side-bottom.owned .mtag { bottom: calc(var(--t, 8px) + 4px); }
+/* Lengüeta del dueño: sale del borde interno de la casilla hacia el centro del tablero, delgada y alta, con el color del jugador */
+.otab-cell { position: relative; z-index: 3; pointer-events: none; --d: clamp(12px, calc(2 * var(--vw)), 26px); }
+.otab { position: absolute; background: linear-gradient(var(--tabdir, 0deg), color-mix(in srgb, var(--oc) 100%, #000 20%), var(--oc) 45%, color-mix(in srgb, var(--oc) 100%, #fff 30%)); box-shadow: 0 0 0 1px rgba(10, 6, 28, 0.6), 0 0 9px color-mix(in srgb, var(--oc) 75%, transparent); }
+.side-bottom .otab { bottom: 100%; left: 50%; width: 15%; height: var(--d); transform: translateX(-50%); border-radius: 6px 6px 0 0; --tabdir: 0deg; }
+.side-top .otab { top: 100%; left: 50%; width: 15%; height: var(--d); transform: translateX(-50%); border-radius: 0 0 6px 6px; --tabdir: 180deg; }
+.side-left .otab { left: 100%; top: 50%; height: 15%; width: var(--d); transform: translateY(-50%); border-radius: 0 6px 6px 0; --tabdir: 90deg; }
+.side-right .otab { right: 100%; top: 50%; height: 15%; width: var(--d); transform: translateY(-50%); border-radius: 6px 0 0 6px; --tabdir: 270deg; }
 .tile.built { --b: 23%; gap: 1px; }
 .side-bottom.built { padding-top: var(--b); }
 .side-top.built { padding-bottom: var(--b); }
