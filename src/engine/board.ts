@@ -52,7 +52,7 @@ const FIXED: Record<number, Tile> =  {
   // Plataformas vinculadas a servicios externos (los íconos se pueden reemplazar en public/icons/)
   5: platform('YouTube', '/icons/youtube.svg'),
   7: { kind: 'chance', name: 'Suerte' },
-  10: { kind: 'jail', name: 'Cárcel' },
+  10: { kind: 'jail', name: 'Janeado' },
   12: utility('Mute', '/icons/mic-off.svg'),
   15: platform('Spotify', '/icons/spotify.svg'),
   17: { kind: 'chest', name: 'Arcas del discord' },
