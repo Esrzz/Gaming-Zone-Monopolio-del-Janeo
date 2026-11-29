@@ -18,6 +18,7 @@ import type { SfxHandle } from '../lib/sfx'
 import type { OnlineLink } from '../lib/onlineLink'
 import { tileDot } from '../lib/tileColor'
 import TradeOverlay, { TradeResult } from './TradeOverlay'
+import EndBanner, { type EndBannerData } from './EndBanner'
 import AuctionOverlay from './AuctionOverlay'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -108,6 +109,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
   // Temporizadores: restante en ms del turno y de la respuesta a una oferta
   const turnMs = useRef(game.rules.turnSeconds * 1000)
   const tradeMs = useRef(TRADE_SECONDS * 1000)
+  const [endBanner, setEndBanner] = useState<EndBannerData | null>(null)
   const [turnBanner, setTurnBanner] = useState<{ id: string; key: number } | null>(null)
   const turnBannerTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const auctionMs = useRef(AUCTION_MS)
@@ -277,7 +279,26 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
         apply()
       }
       for (const c of moneyChangesAt(events, evIndex, state.rules)) addFloat(c.player, c.amount)
-      const sfx = sfxForEvent(e, actor)
+      // Cartel de victoria o derrota: al terminar la partida (se queda hasta cerrarlo) o cuando quebrás vos y la partida sigue
+      const seatOf = (id: string) => seats.find((x) => x.id === id)
+      if (e.type === 'won') {
+        const iWon = !online || e.player === online.you
+        const w = seatOf(e.player)
+        setEndBanner({
+          kind: iWon ? 'win' : 'lose',
+          title: iWon ? '¡VICTORIA!' : 'DERROTA',
+          sub: !online ? `¡Ganó ${nameOf(e.player)}!` : iWon ? 'Ganaste la partida. ¡Bien jugado!' : `Ganó ${nameOf(e.player)}`,
+          name: nameOf(e.player),
+          avatar: w?.avatar,
+          color: colors[e.player],
+          sticky: true,
+          key: Date.now(),
+        })
+      } else if (e.type === 'bankrupt' && online && e.player === online.you && !events.some((x) => x.type === 'won')) {
+        const me2 = seatOf(e.player)
+        setEndBanner({ kind: 'lose', title: 'DERROTA', sub: 'Quebraste: seguís mirando la partida', name: nameOf(e.player), avatar: me2?.avatar, color: colors[e.player], sticky: false, key: Date.now() })
+      }
+      const sfx = e.type === 'won' && online && e.player !== online.you ? 'Lose' : sfxForEvent(e, actor)
       if (sfx) {
         play(sfx)
         // Si la partida termina por una quiebra, deja oír "Lose" antes de la victoria
@@ -848,6 +869,8 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
           onClose={() => setManageOpen(false)}
         />
       )}
+
+      {endBanner && <EndBanner data={endBanner} onClose={() => setEndBanner(null)} />}
 
       {counterOpen && game.trade && (
         <TradeModal
