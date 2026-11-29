@@ -1,6 +1,6 @@
 import { makeRoomCode } from '../../src/engine'
 import type { Env } from './env'
-import { idFromToken } from './room'
+import { resolveIdentity, TOKEN_MAX, TOKEN_MIN } from './identity'
 import { fetchGames, rankingStatus } from './ranking'
 
 export { GameRoom } from './room'
@@ -48,8 +48,10 @@ export default {
     // Se identifica con el token secreto del jugador (Authorization: Bearer …), igual que en las salas.
     if (url.pathname === '/api/settings' && (req.method === 'GET' || req.method === 'PUT')) {
       const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-      if (token.length < 16 || token.length > 200) return json({ error: 'Falta el token' }, { status: 401 }, cors)
-      const stub = env.PROFILES.get(env.PROFILES.idFromName(await idFromToken(token)))
+      if (token.length < TOKEN_MIN || token.length > TOKEN_MAX) return json({ error: 'Falta el token' }, { status: 401 }, cors)
+      const who = await resolveIdentity(env, token)
+      if (!who) return json({ error: 'Sesión inválida o vencida' }, { status: 401 }, cors)
+      const stub = env.PROFILES.get(env.PROFILES.idFromName(who))
       const res = await stub.fetch(new Request('https://profile/settings', { method: req.method, body: req.method === 'PUT' ? await req.text() : undefined }))
       return json(await res.json(), { status: res.status }, cors)
     }

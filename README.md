@@ -158,3 +158,18 @@ Al empezar una partida online todos tiran los dados en el orden en que entraron 
 
 ### Subasta
 Si el jugador de turno no compra la propiedad en la que cayó (o se le acaba el tiempo), se abre una subasta en el centro del tablero: cualquiera puede ofrecer más (solo cuenta la plata en mano) o retirarse. Quien no llega a superar la oferta se retira solo. Cada oferta reinicia 20 s; al vencer, gana la oferta más alta (si nadie ofreció, la propiedad queda libre). Durante la subasta no se puede hacer nada más. Es la acción `closeAuction` (reservada al servidor) la que la cierra por tiempo.
+
+## Cuenta (inicio de sesión de Gaming Zone)
+
+El inicio de sesión es el mismo que el de Nonogram Zone y lo maneja el Worker de Gaming Zone (`VITE_API_URL`, por defecto
+`gaming-zone-api`):
+
+- **Iniciar sesión con Discord**: vuelve a la página con la sesión en el fragmento (`#gz_login=…`). La primera vez se crea una
+  contraseña del perfil (obligatoria).
+- **Con el nombre**: si el perfil tiene contraseña se pide; si no tiene (perfil que nunca entró con Discord), se entra libre
+  como invitado.
+- **Desde Gaming Zone**: el desplegable del perfil tiene un acceso directo que trae la sesión puesta.
+- La sesión es la identidad en el servidor del juego: `server/src/identity.ts` se la pregunta al Worker de stats (`/auth/me`, por
+  el service binding `STATS`). Con sesión, el id de jugador y la **configuración del perfil** son los de tu cuenta de Discord, así
+  que las tenés en cualquier navegador. Sin sesión (invitado), siguen atadas a un secreto guardado en este navegador.
+- El Worker de Gaming Zone tiene que tener este sitio en `EXTRA_SITES` (para volver del login y para CORS).

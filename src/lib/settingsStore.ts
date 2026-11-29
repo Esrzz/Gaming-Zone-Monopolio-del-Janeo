@@ -68,6 +68,13 @@ export function updateSettings(change: (draft: Settings) => void) {
   scheduleSave()
 }
 
+/** Cambió la identidad (iniciaste o cerraste sesión): se vuelve a pedir la configuración del perfil que corresponde. */
+export function reloadProfileSettings(): Promise<boolean> {
+  if (timer) { clearTimeout(timer); timer = null }
+  serverOk = false
+  return loadProfileSettings(true)
+}
+
 export function resetSettings() {
   updateSettings((d) => Object.assign(d, cloneSettings(DEFAULT_SETTINGS)))
 }

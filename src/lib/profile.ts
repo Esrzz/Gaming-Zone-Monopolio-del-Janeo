@@ -3,7 +3,7 @@ import avatars from '../data/avatars.json'
 export interface DiscordAvatar {
   id: string
   name: string
-  avatar: string
+  avatar: string | null
 }
 
 /** Minúsculas, sin acentos, sin espacios ni símbolos: "Kawaga." -> "kawaga" */
@@ -23,6 +23,13 @@ export function findAvatar(
   const key = normalizeName(name)
   if (!key) return null
   return list.find((m) => normalizeName(m.name) === key) ?? null
+}
+
+/** Miembros cuyo nombre empieza con lo escrito (para sugerir). */
+export function suggest(name: string, list: DiscordAvatar[], max = 5): DiscordAvatar[] {
+  const key = normalizeName(name)
+  if (!key) return []
+  return list.filter((m) => normalizeName(m.name).startsWith(key)).slice(0, max)
 }
 
 export const NAME_MAX = 20

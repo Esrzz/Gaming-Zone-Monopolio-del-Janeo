@@ -94,7 +94,7 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
     case 'join':
       if (!isStr(m.code, 12) || !isStr(m.name, 40)) return null
       if (m.avatar != null && !isStr(m.avatar, 300)) return null
-      if (m.token !== undefined && (typeof m.token !== 'string' || m.token.length < 16 || m.token.length > 100)) return null
+      if (m.token !== undefined && (typeof m.token !== 'string' || m.token.length < 16 || m.token.length > 600)) return null
       return { t: 'join', code: m.code.toUpperCase(), name: m.name, avatar: (m.avatar as string | null | undefined) ?? null, ...(m.token ? { token: m.token as string } : {}) }
     case 'ready':
       return typeof m.ready === 'boolean' ? { t: 'ready', ready: m.ready } : null

@@ -1,4 +1,5 @@
 import type { ClientMessage, ServerMessage } from '../engine'
+import { readToken } from './auth'
 
 /** URL del servidor (Worker de Cloudflare). En local se puede apuntar a `wrangler dev` con VITE_SERVER_URL=http://localhost:8787 */
 export const SERVER_URL: string = (import.meta.env.VITE_SERVER_URL as string | undefined) || 'https://gaming-zone-monopolio.gamingzone.workers.dev'
@@ -8,6 +9,9 @@ const ROOM_KEY = 'gz-room'
 
 /** Secreto del jugador: lo genera el navegador, lo guarda y lo manda al servidor. Con él se reconecta con la misma identidad. */
 export function getToken(): string {
+  // con sesión de Gaming Zone, esa sesión es la identidad (la misma en cualquier navegador)
+  const session = readToken()
+  if (session) return session
   try {
     let t = localStorage.getItem(TOKEN_KEY)
     if (!t || t.length < 16) {

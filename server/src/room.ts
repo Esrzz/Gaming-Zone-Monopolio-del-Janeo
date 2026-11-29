@@ -27,6 +27,7 @@ import {
 } from '../../src/engine'
 import type { Clock, ClockConfig, ClientMessage, GameEvent, Room, Rules, ServerMessage } from '../../src/engine'
 import type { Env } from './env'
+import { guestId, isSessionToken, resolveIdentity, TOKEN_MAX, TOKEN_MIN } from './identity'
 import { fetchGames } from './ranking'
 
 /** En el lobby, un desconectado se saca a los 30 s (en partida rige RECONNECT_GRACE_MS = 2 min) */
@@ -69,10 +70,7 @@ function cleanAvatar(a: string | null | undefined): string | null {
 }
 
 /** El id público del jugador sale de un hash de su token secreto: nadie puede hacerse pasar por otro con solo ver el id. */
-export async function idFromToken(token: string): Promise<string> {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
-  return 'p' + [...new Uint8Array(buf).slice(0, 6)].map((b) => b.toString(16).padStart(2, '0')).join('')
-}
+export const idFromToken = guestId
 
 /** Una sala = un Durable Object (el nombre es el código). Guarda el `Room` y los relojes, y programa alarmas. */
 export class GameRoom extends DurableObject<Env> {
@@ -103,11 +101,11 @@ export class GameRoom extends DurableObject<Env> {
 
     // el token va en el mensaje `join` (así no queda en logs); por la URL se sigue aceptando para clientes viejos
     const token = url.searchParams.get('token')
-    if (token !== null && (token.length < 16 || token.length > 100)) return new Response('Token inválido', { status: 400 })
+    if (token !== null && (token.length < TOKEN_MIN || token.length > TOKEN_MAX)) return new Response('Token inválido', { status: 400 })
     const pair = new WebSocketPair()
     const [client, server] = [pair[0], pair[1]]
     this.ctx.acceptWebSocket(server)
-    const att: Attach = { id: token ? await idFromToken(token) : '', cid: crypto.randomUUID(), code: url.searchParams.get('code') ?? '', create: url.searchParams.get('create') === '1', joined: false }
+    const att: Attach = { id: token ? (await resolveIdentity(this.env, token)) ?? '' : '', cid: crypto.randomUUID(), code: url.searchParams.get('code') ?? '', create: url.searchParams.get('create') === '1', joined: false }
     server.serializeAttachment(att)
     return new Response(null, { status: 101, webSocket: client })
   }
@@ -125,7 +123,11 @@ export class GameRoom extends DurableObject<Env> {
     try {
       if (msg.t === 'join') {
         let who = att
-        if (msg.token) who = { ...att, id: await idFromToken(msg.token) }
+        if (msg.token) {
+          const id = await resolveIdentity(this.env, msg.token)
+          if (!id) return this.send(ws, { t: 'error', error: isSessionToken(msg.token) ? 'Tu sesión venció. Iniciá sesión de nuevo.' : 'Token inválido' })
+          who = { ...att, id }
+        }
         if (!who.id) return this.send(ws, { t: 'error', error: 'Token inválido' })
         if (who !== att) ws.serializeAttachment(who)
         return await this.onJoin(ws, who, msg)

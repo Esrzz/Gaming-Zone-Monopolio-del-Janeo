@@ -34,11 +34,12 @@ describe('acciones mal formadas: el servidor las descarta antes de llegar al mot
     for (const tile of ['x', -1, 40, 1.5, null]) expect(msg({ type: 'build', tile }), String(tile)).toBeNull()
     for (const amount of ['5', -1, 1.5, NaN, null]) expect(msg({ type: 'bid', amount }), String(amount)).toBeNull()
   })
-  it('el token del join se valida (16 a 100 caracteres)', () => {
+  it('el token del join se valida (16 a 600; las sesiones de Gaming Zone son más largas que un secreto de invitado caracteres)', () => {
     const j = (token: unknown) => parseClientMessage(JSON.stringify({ t: 'join', code: 'ABCDE', name: 'x', token }))
     expect(j('t'.repeat(20))).toMatchObject({ t: 'join', token: 't'.repeat(20) })
     expect(j('corto')).toBeNull()
-    expect(j('t'.repeat(101))).toBeNull()
+    expect(j('t'.repeat(300))).not.toBeNull() // una sesión firmada
+    expect(j('t'.repeat(601))).toBeNull()
     expect(j(5)).toBeNull()
     expect(parseClientMessage(JSON.stringify({ t: 'join', code: 'ABCDE', name: 'x' }))).not.toBeNull() // sin token: clientes viejos
   })

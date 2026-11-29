@@ -583,3 +583,14 @@ body {
 @keyframes endshake { 0%, 100% { translate: 0; } 20% { translate: -9px 0; } 40% { translate: 8px 0; } 60% { translate: -5px 0; } 80% { translate: 3px 0; } }
 @keyframes endshine { 0%, 100% { filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.45)); } 50% { filter: drop-shadow(0 0 34px rgba(251, 191, 36, 0.9)); } }
 @media (prefers-reduced-motion: reduce) { .end-banner, .end-card, .confetti i, .end-banner.win .end-card h2 { animation: none; } .confetti { display: none; } }
+
+/* Inicio de sesión (igual que Nonogram Zone) */
+a.btn.discord { text-decoration: none; text-align: center; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 0.85rem; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: rgba(255, 255, 255, 0.14); }
+.suggest { list-style: none; margin: -6px 0 0; padding: 0; display: grid; gap: 6px; }
+.suggest button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 12px; border: 1px solid transparent; background: rgba(139, 92, 246, 0.1); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.suggest button:hover { background: rgba(139, 92, 246, 0.22); border-color: rgba(196, 181, 253, 0.35); }
+.pw-modal { width: min(440px, 100%); }
+.pw-body { display: grid; gap: 14px; padding: 24px; }
+.pw-body h2 { margin: 0; }
