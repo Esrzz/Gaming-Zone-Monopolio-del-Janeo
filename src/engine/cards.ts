@@ -42,7 +42,7 @@ export const CHANCE_CARDS: Card[] = [
   },
   {
     id: 'ch-08',
-    text: 'Un moderador te perdonó la sanción. Guardá esta carta para salir de la cárcel.',
+    text: 'Un moderador te reconocio tu talento en Counter Strike. Guardá esta carta para sacarte el Janeo.',
     effect: { kind: 'getOutOfJail' },
   },
   {
@@ -52,7 +52,7 @@ export const CHANCE_CARDS: Card[] = [
   },
   {
     id: 'ch-10',
-    text: 'Te banearon por romper las reglas. Andá a la cárcel. No pases por la Salida, no cobrés $200.',
+    text: 'Te banearon por romper las reglas. Andáte Janeado. No pases por la Salida, no cobrés $200.',
     effect: { kind: 'goToJail' },
   },
   {
@@ -109,12 +109,12 @@ export const CHEST_CARDS: Card[] = [
   },
   {
     id: 'cc-05',
-    text: 'Un administrador te levantó el ban. Guardá esta carta para salir de la cárcel.',
+    text: 'Un administrador te dio rango mas alto. Guardá esta carta para sacarte el Janeo.',
     effect: { kind: 'getOutOfJail' },
   },
   {
     id: 'cc-06',
-    text: 'Te descubrieron usando cheats en el servidor. ¡Ban permanente! Andá a la cárcel. No pases por la Salida, no cobrés $200.',
+    text: 'Te descubrieron usando cheats en el servidor. ¡Ban permanente! Te vas con los Janeados. No pases por la Salida, no cobrés $200.',
     effect: { kind: 'goToJail' },
   },
   {
@@ -159,7 +159,7 @@ export const CHEST_CARDS: Card[] = [
   },
   {
     id: 'cc-15',
-    text: 'Ganaste el concurso de memes del Discord. Cobrá $10.',
+    text: 'Practicaste 100 horas en mapas de Workshop, por tu dedicacion el discord te paga. Cobrá $10.',
     effect: { kind: 'collectFromBank', amount: 10 },
   },
   {

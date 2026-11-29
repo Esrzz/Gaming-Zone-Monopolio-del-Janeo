@@ -6,6 +6,6 @@ export function tileDot(pos: number): string {
   const t = BOARD[pos]
   if (t.kind === 'property') return GROUP_COLORS[t.group]
   if (t.kind === 'utility') return '#ffffff'
-  if (t.kind === 'platform') return '#9ca3af'
+  if (t.kind === 'platform') return '#313131'
   return 'transparent'
 }

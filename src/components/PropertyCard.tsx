@@ -32,8 +32,8 @@ const money = (n: number) => `$${n}`
 
 function stripOf(t: Tile): string {
   if (t.kind === 'property') return GROUP_COLORS[t.group]
-  if (t.kind === 'platform') return '#9ca3af'
-  return '#cbd5e1'
+  if (t.kind === 'platform') return '#313131'
+  return '#ffffff'
 }
 
 function kicker(t: Tile): string {

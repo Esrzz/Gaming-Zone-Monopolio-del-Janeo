@@ -51,8 +51,8 @@ interface Props {
 
 function stripColor(t: Tile): string | null {
   if (t.kind === 'property') return GROUP_COLORS[t.group]
-  if (t.kind === 'platform') return '#000000'
-  if (t.kind === 'utility') return '#cbd5e1'
+  if (t.kind === 'platform') return '#313131'
+  if (t.kind === 'utility') return '#ffffff'
   return null
 }
 
