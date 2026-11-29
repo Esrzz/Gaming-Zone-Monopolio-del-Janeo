@@ -465,6 +465,12 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
       setTradeOpen(true)
       return true
     },
+    // Mismas condiciones que el botón "Terminar turno": tu turno, fase final, sin deuda, sin intercambio abierto ni animaciones
+    endTurn: () => {
+      if (locked || owing || game.trade || game.phase !== 'end' || rollFaces || moving || reveal || prop) return
+      void dispatch({ type: 'endTurn', player: me.id })
+      return true
+    },
   })
 
   /** Consultar una propiedad haciendo clic clic en su casilla (en cualquier momento, también fuera de turno). */

@@ -3,7 +3,7 @@
  * y se valida con la misma función en el cliente (al cargar) y en el servidor (al guardar).
  */
 
-export type HotkeyAction = 'fast' | 'roll' | 'accept' | 'reject' | 'manage' | 'trade'
+export type HotkeyAction = 'fast' | 'roll' | 'accept' | 'reject' | 'manage' | 'trade' | 'endTurn'
 
 export const HOTKEY_ACTIONS: { id: HotkeyAction; label: string }[] = [
   { id: 'fast', label: 'Acelerar acción' },
@@ -12,6 +12,7 @@ export const HOTKEY_ACTIONS: { id: HotkeyAction; label: string }[] = [
   { id: 'reject', label: 'Rechazar oferta' },
   { id: 'manage', label: 'Gestionar propiedades' },
   { id: 'trade', label: 'Intercambiar' },
+  { id: 'endTurn', label: 'Terminar turno' },
 ]
 
 /** Teclas por defecto (valores de `KeyboardEvent.code`, que no dependen de la distribución del teclado). */
@@ -22,6 +23,7 @@ export const DEFAULT_HOTKEYS: Record<HotkeyAction, string> = {
   reject: 'Escape',
   manage: 'KeyG',
   trade: 'KeyI',
+  endTurn: 'KeyT',
 }
 
 export const UI_SCALE_MIN = 75

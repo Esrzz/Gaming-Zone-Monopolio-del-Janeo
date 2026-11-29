@@ -7,7 +7,7 @@ describe('configuración del perfil', () => {
     expect(s).toEqual(DEFAULT_SETTINGS)
     expect(s.gameplay.uiScale).toBe(100)
     expect(s.gameplay.hotkeysEnabled).toBe(true)
-    expect(DEFAULT_HOTKEYS).toEqual({ fast: 'Space', roll: 'Space', accept: 'Enter', reject: 'Escape', manage: 'KeyG', trade: 'KeyI' })
+    expect(DEFAULT_HOTKEYS).toEqual({ fast: 'Space', roll: 'Space', accept: 'Enter', reject: 'Escape', manage: 'KeyG', trade: 'KeyI', endTurn: 'KeyT' })
   })
 
   it('valida y acota: escala 75–125 de a 5, volúmenes 0–1, teclas con formato válido', () => {
