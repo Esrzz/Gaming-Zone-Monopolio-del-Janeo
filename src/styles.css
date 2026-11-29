@@ -594,3 +594,9 @@ a.btn.discord { text-decoration: none; text-align: center; }
 .pw-modal { width: min(440px, 100%); }
 .pw-body { display: grid; gap: 14px; padding: 24px; }
 .pw-body h2 { margin: 0; }
+
+/* Botones de turno bajo los dados: no más anchos que el texto "Tocá los dados para tirar" */
+.center > .turn-bar.turn-bar.turn-bar { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); width: clamp(210px, calc(20 * var(--vw)), 300px); display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(20, 12, 40, 0.82); backdrop-filter: blur(6px); border: 1px solid rgba(160, 120, 255, 0.3); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); z-index: 3; }
+.turn-bar .btn { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 0.45rem 0.4rem; font-size: clamp(0.72rem, calc(1.05 * var(--vw)), 0.9rem); }
+.turn-bar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.turn-bar kbd { padding: 0 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.35); font: 600 0.7em var(--display, inherit); opacity: 0.85; }

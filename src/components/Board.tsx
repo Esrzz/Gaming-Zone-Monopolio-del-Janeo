@@ -44,6 +44,8 @@ interface Props {
   /** Tarjeta de propiedad abierta y sus acciones */
   /** Panel que se dibuja en el centro del tablero (oferta de intercambio) */
   overlay?: ReactNode
+  /** Botones de turno bajo los dados (Gestionar, Intercambiar, Terminar turno) */
+  actions?: ReactNode
   property?: (PropertyView & { onBuy?: () => void; onDecline?: () => void; onPay?: () => void; onClose?: () => void }) | null
 }
 
@@ -70,7 +72,7 @@ function label(t: Tile): string {
 /** En 3D las fichas son algo más chicas: así caben de a dos por casilla lateral sin invadir la vecina. */
 const TOKEN_SCALE_3D = 0.82
 
-export default function Board({ game, seats, shown, colors, drawable = null, onDraw, rollFaces = null, onDiceClick, diceAction = null, stepMs = 130, reveal = null, onCloseReveal, onTileClick, property = null, overlay = null }: Props) {
+export default function Board({ game, seats, shown, colors, drawable = null, onDraw, rollFaces = null, onDiceClick, diceAction = null, stepMs = 130, reveal = null, onCloseReveal, onTileClick, property = null, overlay = null, actions = null }: Props) {
   const board = useBoard()
   const tokens = seats.filter((s) => !game.players.find((p) => p.id === s.id)?.bankrupt)
   const perTile: Record<number, number> = {}
@@ -141,6 +143,7 @@ export default function Board({ game, seats, shown, colors, drawable = null, onD
           </div>
           <p className="dice-hint">{diceAction === 'roll' ? 'Tocá los dados para tirar' : diceAction === 'skip' ? 'Tocá para acelerar' : ''}</p>
           {game.rules.freeParkingJackpot && <p className="muted">Pozo: ${game.pot}</p>}
+          {actions}
 
           <button
             type="button"

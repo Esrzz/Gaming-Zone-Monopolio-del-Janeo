@@ -4,6 +4,9 @@ import type { Action, GameEvent, GameState, TradeOffer } from '../engine'
 import { describeEvent } from '../lib/describe'
 import { BoardContext } from '../lib/boardContext'
 import { useHotkeys } from '../lib/useHotkeys'
+import { useSettings } from '../lib/settingsStore'
+import { keyLabel } from '../engine'
+import type { HotkeyAction } from '../engine'
 import { PLAYER_COLORS } from '../lib/layout'
 import Avatar from './Avatar'
 import Board from './Board'
@@ -436,6 +439,8 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
 
   /** Atajos de teclado (Configuración › Jugabilidad): hacen lo mismo que los botones y respetan las mismas condiciones. */
   const canAnswerOffer = !!game.trade && game.phase !== 'over' && !busy && !tradeFx && (!online || game.trade.to === online.you)
+  const cfg = useSettings().gameplay
+  const hk = (a: HotkeyAction) => (cfg.hotkeysEnabled ? <kbd>{keyLabel(cfg.hotkeys[a])}</kbd> : null)
   useHotkeys({
     fast: () => {
       if (!mine) return
@@ -613,6 +618,25 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
           closeReveal.current?.()
           if (mine) online?.sendUi('closeCard', playingSeq.current ?? game.seq) // los demás solo cierran su propia vista
         }}
+        actions={
+          mine && game.phase !== 'over' && !game.auction && !rollFaces && !moving && !reveal && !prop && !tradeFx ? (
+            <div className="turn-bar" data-nosound>
+              {game.phase === 'end' && !owing && (
+                <button className="btn primary" disabled={locked || !!game.trade} title={game.trade ? 'Hay un intercambio abierto' : undefined} onClick={() => void dispatch({ type: 'endTurn', player: me.id })}>
+                  Terminar turno {hk('endTurn')}
+                </button>
+              )}
+              <div className="turn-bar-row">
+                <button className="btn ghost" disabled={locked} onClick={() => setManageOpen(true)}>
+                  🏗️ Gestionar {hk('manage')}
+                </button>
+                <button className="btn ghost" disabled={locked || !!game.trade} onClick={() => setTradeOpen(true)}>
+                  🤝 Intercambiar {hk('trade')}
+                </button>
+              </div>
+            </div>
+          ) : null
+        }
         onTileClick={inspect}
         overlay={
           tradeFx ? (
@@ -813,24 +837,9 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
                 </div>
               )}
 
-              {mine && !owing && game.phase === 'end' && (
-                <button className="btn primary" disabled={locked || !!game.trade} title={game.trade ? 'Hay un intercambio abierto' : undefined} onClick={() => void dispatch({ type: 'endTurn', player: me.id })}>
-                  Terminar turno
-                </button>
-              )}
-
               {!mine && <p className="muted">Esperando a {me.name}…</p>}
 
               {error && <p className="err">{error}</p>}
-
-              <div className="row-btns">
-                <button className="btn ghost sm" disabled={locked} onClick={() => setManageOpen(true)}>
-                  🏗️ Gestionar
-                </button>
-                <button className="btn ghost sm" disabled={locked || !!game.trade} onClick={() => setTradeOpen(true)}>
-                  🤝 Intercambiar
-                </button>
-              </div>
 
               <button
                 className="link danger"
