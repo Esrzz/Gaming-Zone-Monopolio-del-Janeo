@@ -475,7 +475,7 @@ body {
 .tside { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
 .tside li { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.06); font-size: 0.85rem; }
 .tside .tcash { font-weight: 700; color: #4ade80; }
-.pdotc { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.5); }
+.pdotc { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.45); }
 .trade-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .trade-btns > .btn.primary { grid-column: 1 / -1; }
 .trade-pop .muted { margin: 0; text-align: center; }

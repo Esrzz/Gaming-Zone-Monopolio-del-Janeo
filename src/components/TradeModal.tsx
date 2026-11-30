@@ -118,7 +118,7 @@ export default function TradeModal({ game, seats, colors, defaultFrom, lockFrom 
           {owned.map((pos) => {
             const t = board[pos]
             const ok = isTradable(game, pos)
-            const color = t.kind === 'property' ? GROUP_COLORS[t.group] : t.kind === 'platform' ? '#9ca3af' : '#cbd5e1'
+            const color = t.kind === 'property' ? GROUP_COLORS[t.group] : t.kind === 'platform' ? '#313131' : '#ffffff'
             const mortgaged = game.owned[pos].mortgaged
             return (
               <label key={pos} className={`trade-prop${ok ? '' : ' off'}`} title={ok ? '' : 'Tiene casas en su grupo: hay que venderlas antes'}>

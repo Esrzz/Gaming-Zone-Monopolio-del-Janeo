@@ -30,7 +30,7 @@ const money = (n: number) => `$${n}`
 
 function colorOf(t: Tile): string {
   if (t.kind === 'property') return GROUP_COLORS[t.group]
-  return t.kind === 'platform' ? '#9ca3af' : '#cbd5e1'
+  return t.kind === 'platform' ? '#313131' : '#ffffff'
 }
 
 /** Orden de la lista: por posición en el tablero, agrupando por barrio. */
