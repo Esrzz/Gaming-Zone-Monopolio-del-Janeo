@@ -97,6 +97,8 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
   const diceSound = useRef<SfxHandle | null>(null)
   const moveSound = useRef<SfxHandle | null>(null)
   const [rollFaces, setRollFaces] = useState<[number, number] | null>(null)
+  /** Dados finales de la tirada que se está animando: se ven apenas dejan de girar, aunque el estado se aplique más tarde (carta, alquiler) */
+  const [finalDice, setFinalDice] = useState<[number, number] | null>(null)
   const spin = useRef<{ iv: ReturnType<typeof setInterval>; ended: Promise<void> } | null>(null)
   /** Cuántos resultados se están animando (online pueden llegar varios seguidos) */
   const playing = useRef(0)
@@ -212,7 +214,9 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
     // gestos de otros jugadores que llegaron antes de empezar esta animación
     if (pendingUi.current.some((u) => u.ui === 'fast' && u.seq === state.seq)) fast.current = true
     setBusy(true)
-    if (online && events.some((e) => e.type === 'rolled' || e.type === 'orderRolled')) {
+    const rollEv = events.find((e) => e.type === 'rolled' || e.type === 'orderRolled')
+    if (rollEv && 'dice' in rollEv) setFinalDice(rollEv.dice)
+    if (online && rollEv) {
       // la tirada de otro jugador (o la propia, ya girando): los dados giran hasta que termina el sonido
       if (!spin.current) startSpin()
       await spin.current!.ended
@@ -313,6 +317,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
       if (line) setLog((l) => [...l, line])
     }
     apply()
+    setFinalDice(null)
     playing.current -= 1
     playingSeq.current = null
     pendingUi.current = pendingUi.current.filter((u) => u.seq > state.seq)
@@ -613,6 +618,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
         drawable={game.phase === 'card' && !busy && mine ? game.pendingCard?.deck ?? null : null}
         onDraw={() => void dispatch({ type: 'drawCard', player: me.id })}
         rollFaces={rollFaces}
+        finalDice={finalDice}
         reveal={reveal}
         onCloseReveal={() => {
           closeReveal.current?.()

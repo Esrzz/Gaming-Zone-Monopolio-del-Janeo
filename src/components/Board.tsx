@@ -46,6 +46,8 @@ interface Props {
   overlay?: ReactNode
   /** Botones de turno bajo los dados (Gestionar, Intercambiar, Terminar turno) */
   actions?: ReactNode
+  /** Dados finales mientras el estado todavía no se aplicó */
+  finalDice?: [number, number] | null
   property?: (PropertyView & { onBuy?: () => void; onDecline?: () => void; onPay?: () => void; onClose?: () => void }) | null
 }
 
@@ -72,7 +74,7 @@ function label(t: Tile): string {
 /** En 3D las fichas son algo más chicas: así caben de a dos por casilla lateral sin invadir la vecina. */
 const TOKEN_SCALE_3D = 0.82
 
-export default function Board({ game, seats, shown, colors, drawable = null, onDraw, rollFaces = null, onDiceClick, diceAction = null, stepMs = 130, reveal = null, onCloseReveal, onTileClick, property = null, overlay = null, actions = null }: Props) {
+export default function Board({ game, seats, shown, colors, drawable = null, onDraw, rollFaces = null, onDiceClick, diceAction = null, stepMs = 130, reveal = null, onCloseReveal, onTileClick, property = null, overlay = null, actions = null, finalDice = null }: Props) {
   const board = useBoard()
   const tokens = seats.filter((s) => !game.players.find((p) => p.id === s.id)?.bankrupt)
   const perTile: Record<number, number> = {}
@@ -137,7 +139,7 @@ export default function Board({ game, seats, shown, colors, drawable = null, onD
             onClick={diceAction ? onDiceClick : undefined}
             onKeyDown={diceAction ? (e) => (e.key === 'Enter' || e.key === ' ') && onDiceClick?.() : undefined}
           >
-            {(rollFaces ?? game.lastDice ?? [5, 2]).map((d, i) => (
+            {(rollFaces ?? finalDice ?? game.lastDice ?? [5, 2]).map((d, i) => (
               <Die key={i} value={d} rolling={!!rollFaces} />
             ))}
           </div>
