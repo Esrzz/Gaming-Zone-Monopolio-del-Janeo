@@ -166,7 +166,7 @@ body {
 .pname { font: 600 0.78rem var(--display); }
 .pname em { font: 400 0.72rem var(--body); color: var(--muted); }
 .pcash { font: 700 0.82rem var(--display); font-variant-numeric: tabular-nums; }
-.pprops { grid-column: 3 / -1; color: var(--muted); font-size: 0.68rem; line-height: 1.3; }
+.pprops { grid-column: 3 / -1; min-width: 0; overflow-wrap: anywhere; color: var(--muted); font-size: 0.68rem; line-height: 1.3; }
 
 /* Timer de turno */
 .turn-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -395,9 +395,9 @@ body {
 .otab-cell { position: relative; z-index: 3; pointer-events: none; --d: clamp(12px, calc(2 * var(--vw)), 26px); }
 .otab { position: absolute; background: linear-gradient(var(--tabdir, 0deg), color-mix(in srgb, var(--oc) 100%, #000 20%), var(--oc) 45%, color-mix(in srgb, var(--oc) 100%, #fff 30%)); box-shadow: 0 0 0 1px rgba(10, 6, 28, 0.6), 0 0 9px color-mix(in srgb, var(--oc) 75%, transparent); }
 .side-bottom .otab { bottom: 100%; left: 6%; width: 15%; height: var(--d); border-radius: 6px 6px 0 0; --tabdir: 0deg; }
-.side-top .otab { top: 100%; left: 6%; width: 15%; height: var(--d); border-radius: 0 0 6px 6px; --tabdir: 180deg; }
+.side-top .otab { top: 100%; right: 6%; width: 15%; height: var(--d); border-radius: 0 0 6px 6px; --tabdir: 180deg; }
 .side-left .otab { left: 100%; top: 6%; height: 15%; width: var(--d); border-radius: 0 6px 6px 0; --tabdir: 90deg; }
-.side-right .otab { right: 100%; top: 6%; height: 15%; width: var(--d); border-radius: 6px 0 0 6px; --tabdir: 270deg; }
+.side-right .otab { right: 100%; bottom: 6%; height: 15%; width: var(--d); border-radius: 6px 0 0 6px; --tabdir: 270deg; }
 .tile.built { --b: 23%; gap: 1px; }
 .side-bottom.built { padding-top: var(--b); }
 .side-top.built { padding-bottom: var(--b); }
@@ -486,7 +486,8 @@ body {
 .plist li.turn .pdot { animation: turnpulse 1.2s ease-in-out infinite; }
 @keyframes turnpulse { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(0.55); opacity: 0.6; } }
 .pprops { display: flex; flex-wrap: wrap; gap: 3px 9px; }
-.pprops .pp { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.pprops .pp { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; max-width: 100%; min-width: 0; }
+.pprops .ppn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── Resultado de una oferta ── */
 .trade-result { pointer-events: none; display: grid; justify-items: center; gap: 4px; padding: 22px 46px; border-radius: 22px; border: 2px solid var(--tr, #9ca3af); background: rgba(10, 5, 28, 0.92); box-shadow: 0 0 60px -6px var(--tr, #9ca3af), 0 24px 70px -10px rgba(0, 0, 0, 0.8); animation: trpop 2s var(--ease) both; }
@@ -596,7 +597,8 @@ a.btn.discord { text-decoration: none; text-align: center; }
 .pw-body h2 { margin: 0; }
 
 /* Botones de turno bajo los dados: no más anchos que el texto "Tocá los dados para tirar" */
-.center > .turn-bar.turn-bar.turn-bar { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); width: clamp(210px, calc(20 * var(--vw)), 300px); display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(20, 12, 40, 0.82); backdrop-filter: blur(6px); border: 1px solid rgba(160, 120, 255, 0.3); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); z-index: 3; }
-.turn-bar .btn { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 0.45rem 0.4rem; font-size: clamp(0.72rem, calc(1.05 * var(--vw)), 0.9rem); }
+.center > .turn-bar.turn-bar.turn-bar { position: absolute; left: 50%; top: 66%; transform: translateX(-50%); width: max-content; min-width: clamp(190px, calc(20 * var(--vw)), 300px); max-width: 94%; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(20, 12, 40, 0.82); backdrop-filter: blur(6px); border: 1px solid rgba(160, 120, 255, 0.3); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); z-index: 3; }
+.turn-bar .btn { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 0.45rem 0.4rem; font-size: clamp(0.68rem, calc(0.95 * var(--vw)), 0.8rem); }
 .turn-bar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.turn-bar-row .btn { min-width: 0; padding-inline: 0.3rem; gap: 4px; }
 .turn-bar kbd { padding: 0 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.35); font: 600 0.7em var(--display, inherit); opacity: 0.85; }

@@ -718,7 +718,7 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
                         .map((pos) => (
                           <span key={pos} className="pp">
                             <i className="pdotc" style={{ background: tileDot(pos) }} />
-                            {board[pos].name}
+                            <span className="ppn" title={board[pos].name}>{board[pos].name}</span>
                           </span>
                         ))}
                     </span>
