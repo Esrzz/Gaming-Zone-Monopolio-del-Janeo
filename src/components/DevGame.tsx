@@ -385,12 +385,18 @@ export default function DevGame({ seats, onExit, onSettings: _onSettings, online
 
   /** Muestra números al azar en los dados hasta que termina el sonido (o hasta un clic para acelerar). */
   const startSpin = () => {
-    const iv = setInterval(() => setRollFaces([d6(), d6()]), 85)
+    // nunca dos giros a la vez: un intervalo huérfano seguiría mostrando números al azar
+    if (spin.current) clearInterval(spin.current.iv)
+    const iv: ReturnType<typeof setInterval> = setInterval(() => {
+      if (spin.current?.iv !== iv) return clearInterval(iv) // ya no es el giro vigente
+      setRollFaces([d6(), d6()])
+    }, 85)
     setRollFaces([d6(), d6()])
     const started = performance.now()
-    const h = (diceSound.current = play('Dados'))
+    // si quien tiró ya aceleró (el gesto llegó antes que el resultado), no se reproduce el sonido de los dados
+    const h = fast.current ? null : (diceSound.current = play('Dados'))
     const ended = (async () => {
-      await h.ended // termina con el sonido, o antes si se hace clic en los dados
+      await h?.ended // termina con el sonido, o antes si se hace clic en los dados
       diceSound.current = null
       const rest = 700 - (performance.now() - started) // mínimo de animación si no hay audio
       if (rest > 0 && !fast.current) await sleep(rest)
